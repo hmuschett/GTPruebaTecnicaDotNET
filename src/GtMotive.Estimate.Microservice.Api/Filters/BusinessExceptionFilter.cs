@@ -1,6 +1,7 @@
 ﻿using System;
 using GtMotive.Estimate.Microservice.Domain;
 using GtMotive.Estimate.Microservice.Domain.Interfaces;
+using GtMotive.Estimate.Microservice.Domain.Vehicles;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -16,6 +17,19 @@ namespace GtMotive.Estimate.Microservice.Api.Filters
             ArgumentNullException.ThrowIfNull(context);
 
             _appLogger.LogError(context.Exception, "Exception captured in BusinessExceptionFilter.");
+
+            if (context.Exception is VehicleConflictException conflict)
+            {
+                context.Result = new ConflictObjectResult(new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Vehicle conflict",
+                    Detail = conflict.Message,
+                    Instance = context.HttpContext.Request.Path,
+                });
+                context.ExceptionHandled = true;
+                return;
+            }
 
             if (context.Exception is DomainException)
             {
