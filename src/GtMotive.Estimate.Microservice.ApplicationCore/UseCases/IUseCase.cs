@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Threading;
+using System.Threading.Tasks;
 
 namespace GtMotive.Estimate.Microservice.ApplicationCore.UseCases
 {
@@ -13,7 +14,8 @@ namespace GtMotive.Estimate.Microservice.ApplicationCore.UseCases
         /// Executes the Use Case.
         /// </summary>
         /// <param name="input">Input Message.</param>
-        /// <returns>Task.</returns>
-        Task Execute(TUseCaseInput input);
+        /// <param name="cancellationToken">Token to cancel the operation.</param>
+        /// <returns>A task that completes after the output port has been notified.</returns>
+        Task Execute(TUseCaseInput input, CancellationToken cancellationToken = default);
     }
 }

@@ -28,5 +28,11 @@ namespace GtMotive.Estimate.Microservice.Domain.Vehicles
         /// <param name="cancellationToken">Token to cancel the operation.</param>
         /// <returns>The matching fleet vehicles.</returns>
         Task<IReadOnlyList<Vehicle>> ListAsync(DateOnly oldest, DateOnly newest, CancellationToken cancellationToken);
+
+        /// <summary>Lists eligible vehicles without open rentals.</summary>
+        /// <param name="today">UTC date used to evaluate the age policy.</param>
+        /// <param name="cancellationToken">Token to cancel the operation.</param>
+        /// <returns>Available vehicles ordered by license plate.</returns>
+        Task<IReadOnlyList<Vehicle>> ListAvailableAsync(DateOnly today, CancellationToken cancellationToken);
     }
 }

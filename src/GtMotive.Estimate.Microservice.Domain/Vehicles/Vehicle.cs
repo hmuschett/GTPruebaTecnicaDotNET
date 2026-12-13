@@ -51,10 +51,7 @@ namespace GtMotive.Estimate.Microservice.Domain.Vehicles
         /// <param name="today">Current calendar date used for the fleet age rule.</param>
         public void ChangeDetails(string licensePlate, string brand, string model, DateOnly manufactureDate, DateOnly today)
         {
-            if (manufactureDate < OldestEligibleDate(today) || manufactureDate > today)
-            {
-                throw new DomainException("Manufacture date must be within the last five years, including today.");
-            }
+            EnsureEligible(manufactureDate, today);
 
             var plate = RequiredText(licensePlate, 20, nameof(licensePlate)).ToUpperInvariant();
             var cleanBrand = RequiredText(brand, 80, nameof(brand));
@@ -64,6 +61,18 @@ namespace GtMotive.Estimate.Microservice.Domain.Vehicles
             Brand = cleanBrand;
             Model = cleanModel;
             ManufactureDate = manufactureDate;
+        }
+
+        /// <summary>Checks that the vehicle belongs to the fleet on a given date.</summary>
+        /// <param name="today">Date on which to apply the age policy.</param>
+        public void EnsureEligibleOn(DateOnly today) => EnsureEligible(ManufactureDate, today);
+
+        private static void EnsureEligible(DateOnly manufactureDate, DateOnly today)
+        {
+            if (manufactureDate < OldestEligibleDate(today) || manufactureDate > today)
+            {
+                throw new DomainException("Manufacture date must be within the last five years, including today.");
+            }
         }
 
         private static string RequiredText(string value, int maximumLength, string field)

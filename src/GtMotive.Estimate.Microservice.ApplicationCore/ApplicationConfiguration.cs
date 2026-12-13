@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
-using GtMotive.Estimate.Microservice.ApplicationCore.Vehicles;
+using GtMotive.Estimate.Microservice.ApplicationCore.UseCases;
+using GtMotive.Estimate.Microservice.ApplicationCore.UseCases.Rentals;
+using GtMotive.Estimate.Microservice.ApplicationCore.UseCases.Vehicles;
 using Microsoft.Extensions.DependencyInjection;
 
 [assembly: CLSCompliant(false)]
@@ -21,7 +23,14 @@ namespace GtMotive.Estimate.Microservice.ApplicationCore
         public static IServiceCollection AddUseCases(this IServiceCollection services)
         {
             services.AddSingleton(TimeProvider.System);
-            services.AddScoped<VehicleCatalog>();
+            services.AddScoped<IUseCase<CreateVehicleInput>, CreateVehicleUseCase>();
+            services.AddScoped<IUseCase<GetVehicleByIdInput>, GetVehicleByIdUseCase>();
+            services.AddScoped<IUseCase<ListVehiclesInput>, ListVehiclesUseCase>();
+            services.AddScoped<IUseCase<UpdateVehicleInput>, UpdateVehicleUseCase>();
+            services.AddScoped<IUseCase<DeleteVehicleInput>, DeleteVehicleUseCase>();
+            services.AddScoped<IUseCase<RentVehicleInput>, RentVehicleUseCase>();
+            services.AddScoped<IUseCase<ReturnVehicleInput>, ReturnVehicleUseCase>();
+            services.AddScoped<IUseCase<ListAvailableVehiclesInput>, ListAvailableVehiclesUseCase>();
             return services;
         }
     }

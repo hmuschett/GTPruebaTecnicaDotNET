@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
+using GtMotive.Estimate.Microservice.Api;
 using GtMotive.Estimate.Microservice.Host.Configuration;
 using GtMotive.Estimate.Microservice.Host.Infrastructure.Swagger;
 using Microsoft.AspNetCore.Builder;
@@ -26,6 +28,12 @@ namespace GtMotive.Estimate.Microservice.Host.DependencyInjection
                 options =>
                 {
                     options.CustomSchemaIds(type => type.ToString());
+                    var apiDocumentation = Path.ChangeExtension(typeof(ApiConfiguration).Assembly.Location, ".xml");
+                    if (File.Exists(apiDocumentation))
+                    {
+                        options.IncludeXmlComments(apiDocumentation);
+                    }
+
                     options.SwaggerDoc($"v{AssemblyVersion}", new OpenApiInfo
                     {
                         Title = $"{AssemblyName} API",

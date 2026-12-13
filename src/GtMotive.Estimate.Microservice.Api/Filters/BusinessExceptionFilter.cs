@@ -1,6 +1,7 @@
 ﻿using System;
 using GtMotive.Estimate.Microservice.Domain;
 using GtMotive.Estimate.Microservice.Domain.Interfaces;
+using GtMotive.Estimate.Microservice.Domain.Rentals;
 using GtMotive.Estimate.Microservice.Domain.Vehicles;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,15 +17,25 @@ namespace GtMotive.Estimate.Microservice.Api.Filters
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            _appLogger.LogError(context.Exception, "Exception captured in BusinessExceptionFilter.");
+            if (context.Exception is OperationCanceledException && context.HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                return;
+            }
 
-            if (context.Exception is VehicleConflictException conflict)
+            var conflictTitle = context.Exception switch
+            {
+                VehicleConflictException => "Vehicle conflict",
+                RentalConflictException => "Rental conflict",
+                _ => null,
+            };
+
+            if (conflictTitle is not null)
             {
                 context.Result = new ConflictObjectResult(new ProblemDetails
                 {
                     Status = StatusCodes.Status409Conflict,
-                    Title = "Vehicle conflict",
-                    Detail = conflict.Message,
+                    Title = conflictTitle,
+                    Detail = context.Exception.Message,
                     Instance = context.HttpContext.Request.Path,
                 });
                 context.ExceptionHandled = true;
@@ -45,7 +56,7 @@ namespace GtMotive.Estimate.Microservice.Api.Filters
                 _appLogger.LogWarning("Domain Exception: {status} - {detail}", problemDetails.Status, problemDetails.Detail);
 
                 context.Result = new BadRequestObjectResult(problemDetails);
-                context.Exception = null;
+                context.ExceptionHandled = true;
             }
             else
             {
@@ -54,14 +65,14 @@ namespace GtMotive.Estimate.Microservice.Api.Filters
                     Type = "https://tools.ietf.org/html/rfc7231#section-6.6.1",
                     Status = StatusCodes.Status500InternalServerError,
                     Title = "Internal Server Error",
-                    Detail = context.Exception.Message,
+                    Detail = "An unexpected error occurred while processing the request.",
                     Instance = context.HttpContext.Request.Path,
                 };
 
                 _appLogger.LogError(context.Exception, "Unhandled Exception");
 
                 context.Result = new InternalServerErrorObjectResult(problemDetails);
-                context.Exception = null;
+                context.ExceptionHandled = true;
             }
         }
     }

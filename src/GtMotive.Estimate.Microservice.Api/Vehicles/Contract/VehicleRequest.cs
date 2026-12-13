@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace GtMotive.Estimate.Microservice.Api.Vehicles
+namespace GtMotive.Estimate.Microservice.Api.Vehicles.Contract
 {
     public sealed class VehicleRequest
     {

@@ -68,7 +68,7 @@ builder.Services.AddControllers(ApiConfiguration.ConfigureControllers)
     .WithApiControllers();
 
 builder.Services.AddBaseInfrastructure(builder.Environment.IsDevelopment());
-builder.Services.AddVehiclePersistence(builder.Configuration.GetConnectionString("Fleet")
+builder.Services.AddPersistence(builder.Configuration.GetConnectionString("Fleet")
     ?? throw new InvalidOperationException("ConnectionStrings:Fleet is required."));
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
