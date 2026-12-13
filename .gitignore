@@ -345,3 +345,7 @@ azure-env*.ps1
 azure_env*.ps1
 
 .DS_Store
+
+# Local fleet database and SQLite sidecar files
+renting.db
+renting.db-*

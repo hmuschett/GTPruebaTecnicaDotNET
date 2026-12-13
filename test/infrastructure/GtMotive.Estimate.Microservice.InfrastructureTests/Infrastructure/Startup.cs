@@ -1,12 +1,13 @@
-﻿using System.Reflection;
 using Acheve.AspNetCore.TestHost.Security;
 using Acheve.TestHost;
 using GtMotive.Estimate.Microservice.Api;
 using GtMotive.Estimate.Microservice.Infrastructure;
+using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 
 namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
 {
@@ -34,13 +35,14 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
         // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public static void ConfigureServices(IServiceCollection services)
         {
-            services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Startup).GetTypeInfo().Assembly));
+            // Model validation must short-circuit before dispatching any use case.
+            services.AddSingleton(new Mock<ISender>(MockBehavior.Strict).Object);
 
             services.AddAuthentication(TestServerDefaults.AuthenticationScheme)
                 .AddTestServer();
 
             services.AddControllers(ApiConfiguration.ConfigureControllers)
-                .WithApiControllers();
+                .AddApplicationPart(typeof(ApiConfiguration).Assembly);
 
             services.AddBaseInfrastructure(true);
         }
